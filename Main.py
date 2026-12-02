@@ -1,5 +1,7 @@
 import io
+from pathlib import Path
 
+import joblib
 import matplotlib
 
 matplotlib.use("Agg")
@@ -17,7 +19,15 @@ df = pd.DataFrame({
     "tiempo_min": [12, 18, 25, 30, 38, 43, 50, 55],
 })
 X, y = df[["distancia_km"]], df["tiempo_min"]
-modelo = LinearRegression().fit(X, y)
+
+# Si ya existe modelo.pkl se carga; si no, se entrena y se guarda con joblib
+RUTA_MODELO = Path(__file__).with_name("modelo.pkl")
+if RUTA_MODELO.exists():
+    modelo = joblib.load(RUTA_MODELO)
+else:
+    modelo = LinearRegression().fit(X, y)
+    joblib.dump(modelo, RUTA_MODELO)
+
 m, b, r2 = modelo.coef_[0], modelo.intercept_, modelo.score(X, y)
 
 
